@@ -1,11 +1,9 @@
-import numpy as np
-import cv2
-
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from app.schemas.detection import Detection, DetectionResponse
 from app.services.detection_service import process_mask
+from app.services.image_service import InvalidMaskError, decode_mask
 from app.services.visualization_service import create_visualization
 
 router = APIRouter(
@@ -17,7 +15,11 @@ router = APIRouter(
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10 MB
 
 @router.post("/detections", response_model=DetectionResponse)
-async def detect_stenosis(file:UploadFile = File(...)):
+async def detect_stenosis(
+    file: UploadFile = File(
+        ..., description="Binary vessel mask as a single grayscale PNG (0 and 255)."
+    ),
+):
     content = await file.read(MAX_UPLOAD_SIZE + 1)
 
     if len(content) > MAX_UPLOAD_SIZE:
@@ -32,22 +34,12 @@ async def detect_stenosis(file:UploadFile = File(...)):
             detail="Uploaded file is empty."
         )
 
-    image_decoded = np.frombuffer(content, dtype=np.uint8)
-    mask = cv2.imdecode(image_decoded, cv2.IMREAD_GRAYSCALE)
+    try:
+        mask = await run_in_threadpool(decode_mask, content)
+    except InvalidMaskError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    if mask is None:
-        raise HTTPException(
-        status_code=400,
-        detail="Could not decode uploaded image."
-    )
-    
     height, width = mask.shape
-
-    if height * width > 25_000_000:
-        raise HTTPException(
-        status_code=400,
-        detail="Image dimensions are too large."
-    )
 
     detections = await run_in_threadpool(process_mask, mask)
 

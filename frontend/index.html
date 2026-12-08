@@ -236,7 +236,7 @@
             <strong>Drop your image here</strong>
             <p>or click to select a file</p>
             <span class="filename" id="filename">No file selected</span>
-            <input type="file" id="fileInput" accept="image/*">
+            <input type="file" id="fileInput" accept=".png,image/png">
         </div>
 
         <div class="actions">
@@ -329,8 +329,8 @@
     function selectFile(file) {
         if (!file) return;
 
-        if (!file.type.startsWith("image/")) {
-            setStatus("Please select an image file.", "error");
+        if (file.type !== "image/png" && !file.name.toLowerCase().endsWith(".png")) {
+            setStatus("Please select a PNG vessel mask.", "error");
             return;
         }
 

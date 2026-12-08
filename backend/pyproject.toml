@@ -19,6 +19,7 @@ api = [
     "fastapi",
     "uvicorn[standard]",
     "python-multipart",
+    "Pillow",
 ]
 dev = [
     "pytest",
