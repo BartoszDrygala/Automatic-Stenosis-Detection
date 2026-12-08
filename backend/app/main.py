@@ -6,6 +6,7 @@ matplotlib.use("Agg")
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router
 
@@ -23,6 +24,11 @@ app = FastAPI(
 )
 
 app.include_router(router)
+
+for folder in ("css", "js"):
+    directory = FRONTEND_FILE.parent / folder
+    if directory.is_dir():
+        app.mount(f"/{folder}", StaticFiles(directory=directory), name=folder)
 
 
 @app.get("/health")
