@@ -2,7 +2,7 @@ FROM python:3.13-slim
 
 # first prevents python from generating bytecode cache
 # second makes output appear imidietaly in the logs of container
-ENV PYTHONDONTWRITEBYTECODE=1 \ 
+ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /workspace/backend
