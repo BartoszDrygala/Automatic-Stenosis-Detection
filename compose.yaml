@@ -3,7 +3,9 @@ name: stenosis
 services:
   backend:
     build: ./backend
+  frontend:
+    build: ./frontend
     ports:
-      - "127.0.0.1:8000:8000"
-    volumes: 
-      - ./frontend:/workspace/frontend:ro
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
