@@ -25,6 +25,7 @@ data/processed/
 data/output/
 results/
 images/
+notebooks/
 
 # Logs
 *.log
