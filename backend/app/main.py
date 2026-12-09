@@ -33,7 +33,7 @@ for folder in ("css", "js"):
 
 @app.get("/health")
 async def health_check():
-    return {"status": "ok"}
+    return {"status": "working!"}
 
 
 @app.get("/", include_in_schema=False)

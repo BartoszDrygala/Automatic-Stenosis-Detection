@@ -1,0 +1,19 @@
+services:
+  backend:
+    volumes:
+      - ./backend/app:/workspace/backend/app/:ro
+      - ./backend/src:/workspace/backend/src/:ro
+    environment:
+      PYTHONPATH: /workspace/backend/src # so the python sees my development files and not the installed module that is just a copy
+    command: 
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --reload
+      - --reload-dir
+      - app
+      - --reload-dir
+      - src
